@@ -128,10 +128,8 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 		sysargv.add(PyObject.fromJava("main.py"));
 		sysargv.add(PyObject.fromJava("service"));
 
-		//python.getModule("sys").get("path").callAttr("append", context.filesDir.toString());
-
 		pythonModule = python.getModule("main"); // Points to process_image.py
-		//pythonModule.callAttr("launch");
+		pythonModule.callAttr("launch");
 
 		imageView = this.findViewById(R.id.result_view);
 

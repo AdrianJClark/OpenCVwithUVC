@@ -122,7 +122,7 @@ def world(
         # display
         import glfw
         from gl_utils import GLFWErrorReporting
-        from OpenGL.GL import GL_COLOR_BUFFER_BIT
+        from OpenGL.GLES2 import GL_COLOR_BUFFER_BIT
 
         GLFWErrorReporting.set_default()
 

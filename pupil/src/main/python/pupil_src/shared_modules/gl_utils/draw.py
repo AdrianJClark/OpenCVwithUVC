@@ -12,7 +12,7 @@ import functools
 import typing as T
 
 import numpy as np
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 from pyglui.cygl.utils import RGBA
 
 

@@ -16,7 +16,7 @@ import typing as T
 import glfw
 import numpy as np
 import OpenGL.error
-from OpenGL.GL import (
+from OpenGL.GLES2 import (
     GL_BLEND,
     GL_COLOR_BUFFER_BIT,
     GL_LINE_SMOOTH,

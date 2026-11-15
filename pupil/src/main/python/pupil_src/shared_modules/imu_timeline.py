@@ -21,7 +21,7 @@ import csv_utils
 import file_methods as fm
 import gl_utils
 import numpy as np
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 import player_methods as pm
 from plugin import Plugin
 from pupil_recording import PupilRecording, RecordingInfo

@@ -12,7 +12,7 @@ import cv2
 import gl_utils
 import glfw
 import numpy as np
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 from camera_models import Fisheye_Dist_Camera, Radial_Dist_Camera
 from gl_utils import (
     GLFWErrorReporting,

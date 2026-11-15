@@ -336,7 +336,7 @@ class Plugin:
         # from child classes.
         unpatched_gl_display = self.__class__.gl_display
 
-        from OpenGL.GL import glGetError
+        from OpenGL.GLES2 import glGetError
         from OpenGL.GLU import gluErrorString
 
         # Create wrapper method including a glGetError check

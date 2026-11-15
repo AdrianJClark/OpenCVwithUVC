@@ -47,7 +47,8 @@ chaquopy {
             install "msgpack-1.2.4-py3-none-any.whl"
             install "opencv_python-4.14.0+f2f0bcb-cp313-cp313-android_24_arm64_v8a.whl"
             install "pupil_detectors-2.0.3.dev0+gcd297a0bc.d20261023-cp313-cp313-android_24_arm64_v8a.whl"
-
+            install "rich"
+            install "PyOpenGL"
             options "--extra-index-url", "https://chaquo.com/pypi-upstream/"
         }
     }

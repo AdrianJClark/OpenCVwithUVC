@@ -14,7 +14,7 @@ import typing as T
 import cv2
 import glfw
 import numpy as np
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 from gl_utils import GLFWErrorReporting, adjust_gl_view, basic_gl_setup, clear_gl_screen
 
 GLFWErrorReporting.set_default()

@@ -19,7 +19,7 @@ import data_changed
 import file_methods as fm
 import gl_utils
 import numpy as np
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 import player_methods as pm
 import pyglui.cygl.utils as cygl_utils
 import zmq

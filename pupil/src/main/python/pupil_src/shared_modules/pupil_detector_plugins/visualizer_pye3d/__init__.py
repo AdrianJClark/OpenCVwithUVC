@@ -13,7 +13,7 @@ from collections import deque
 
 import numpy as np
 from gl_utils.trackball import Trackball
-from OpenGL.GL import (
+from OpenGL.GLES2 import (
     GL_LINES,
     GL_MODELVIEW,
     GL_PROJECTION,

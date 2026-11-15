@@ -23,7 +23,7 @@ from gl_utils import (
     cvmat_to_glmat,
 )
 from offline_surface_tracker import Offline_Surface_Tracker
-from OpenGL.GL import (
+from OpenGL.GLES2 import (
     GL_LINES,
     GL_MODELVIEW,
     GL_PROJECTION,

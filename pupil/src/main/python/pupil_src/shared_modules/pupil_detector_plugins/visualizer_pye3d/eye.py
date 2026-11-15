@@ -10,7 +10,7 @@ See COPYING and COPYING.LESSER for license details.
 """
 import cv2
 import numpy as np
-from OpenGL.GL import *
+from OpenGL.GLES2 import *
 
 from .pose import PosedObject
 from .utilities import (

@@ -22,7 +22,7 @@ import data_changed
 import file_methods
 import gl_utils
 import numpy as np
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 import pyglui
 import pyglui.cygl.utils as pyglui_utils
 from observable import Observable

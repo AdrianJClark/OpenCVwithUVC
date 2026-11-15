@@ -583,7 +583,7 @@ class Accuracy_Visualizer(Plugin):
         )
 
     def gl_display(self):
-        import OpenGL.GL as gl
+        import OpenGL.GLES2 as gl
         from pyglui.cygl.utils import RGBA, draw_points_norm, draw_polyline_norm
 
         if self.vis_mapping_error and self.error_lines is not None:

@@ -11,7 +11,7 @@ See COPYING and COPYING.LESSER for license details.
 import collections
 
 import gl_utils
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 import pyglui.cygl.utils as cygl_utils
 from pyglui import ui
 from pyglui.pyfontstash import fontstash

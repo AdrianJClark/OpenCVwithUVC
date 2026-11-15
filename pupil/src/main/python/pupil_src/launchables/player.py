@@ -72,7 +72,7 @@ def player(
         import glfw
         from file_methods import Persistent_Dict, next_export_sub_dir
         from gl_utils import GLFWErrorReporting
-        from OpenGL.GL import GL_COLOR_BUFFER_BIT
+        from OpenGL.GLES2 import GL_COLOR_BUFFER_BIT
 
         GLFWErrorReporting.set_default()
 
@@ -847,7 +847,7 @@ def player_drop(
         import gl_utils
         import player_methods as pm
         from file_methods import Persistent_Dict
-        from OpenGL.GL import glClearColor
+        from OpenGL.GLES2 import glClearColor
         from pupil_recording import (
             InvalidRecordingException,
             assert_valid_recording_type,

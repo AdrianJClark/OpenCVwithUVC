@@ -11,7 +11,7 @@ See COPYING and COPYING.LESSER for license details.
 import data_changed
 import gl_utils
 import numpy as np
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 import pyglui.cygl.utils as cygl_utils
 from observable import Observable
 from plugin import System_Plugin_Base

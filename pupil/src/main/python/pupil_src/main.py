@@ -93,13 +93,14 @@ if not os.path.isdir(plugin_dir):
 from ctypes import c_bool, c_double
 
 # threading and processing
-from multiprocessing import (
+from multiprocessing.dummy import (
     Process,
     Value,
     active_children,
     freeze_support,
-    set_start_method,
+#    set_start_method,
 )
+
 from threading import Thread
 
 # time

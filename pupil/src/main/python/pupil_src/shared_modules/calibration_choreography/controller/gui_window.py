@@ -15,7 +15,7 @@ import typing as T
 
 import gl_utils
 import glfw
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 from gl_utils import GLFWErrorReporting
 
 GLFWErrorReporting.set_default()

@@ -17,7 +17,7 @@ import audio
 import cv2
 import glfw
 import numpy as np
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 from circle_detector import CircleTracker
 from gl_utils import GLFWErrorReporting, adjust_gl_view, basic_gl_setup, clear_gl_screen
 from plugin import Plugin

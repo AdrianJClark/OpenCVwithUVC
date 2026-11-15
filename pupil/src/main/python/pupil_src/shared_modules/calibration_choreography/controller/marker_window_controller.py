@@ -15,7 +15,7 @@ import typing as T
 
 import numpy as np
 import observable
-import OpenGL.GL as gl
+import OpenGL.GLES2 as gl
 from gl_utils import draw_circle_filled_func_builder
 from pyglui.cygl.utils import RGBA, draw_points
 from pyglui.pyfontstash import fontstash

@@ -18,7 +18,7 @@ import math
 from platform import system
 
 import numpy as np
-from OpenGL.GL import (
+from OpenGL.GLES2 import (
     GL_BLEND,
     GL_COLOR_BUFFER_BIT,
     GL_LINE_LOOP,

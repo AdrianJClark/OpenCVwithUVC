@@ -87,6 +87,28 @@ def service(
 
     try:
         # helpers/utils
+        os.environ["PYOPENGL_PLATFORM"] = "egl"
+
+        from types import ModuleType
+
+        # Create a fake/mock pyglui module so the imports don't crash
+        mock_pyglui = ModuleType("pyglui")
+        mock_pyglui.ui = ModuleType("ui")
+
+        # Attach dummy functions/classes to avoid AttributeErrors if the code calls them
+        class DummyUIElement:
+            def __init__(self, *args, **kwargs): pass
+
+        # Add any UI components the Pupil Labs script tries to instantiate
+        mock_pyglui.ui.Slider = DummyUIElement
+        mock_pyglui.ui.Button = DummyUIElement
+        mock_pyglui.ui.Selector = DummyUIElement
+        mock_pyglui.ui.Color_Legend = DummyUIElement
+
+        # Inject it into Python's global module path before importing blink_detection
+        sys.modules["pyglui"] = mock_pyglui
+        sys.modules["pyglui.ui"] = mock_pyglui.ui
+
         import audio
         from background_helper import IPC_Logging_Task_Proxy
         from blink_detection import Blink_Detection
