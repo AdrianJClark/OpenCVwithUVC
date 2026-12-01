@@ -27,7 +27,7 @@ from version_utils import parse_version
 
 from .base_backend import Base_Manager, Base_Source, InitialisationError, SourceInfo
 from .neon_backend.definitions import SCENE_CAM_SPEC, CameraSpec
-from .utils import Check_Frame_Stripes, Exposure_Time
+from .utils_noav import Check_Frame_Stripes, Exposure_Time
 
 # check versions for our own depedencies as they are fast-changing
 assert parse_version(uvc.__version__) >= parse_version("0.13")

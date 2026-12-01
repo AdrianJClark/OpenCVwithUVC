@@ -25,7 +25,7 @@ from functools import partial
 
 from plugin import System_Plugin_Base
 from pyglui import cygl, ui
-from video_capture.neon_backend.plugin import Neon_Manager
+# from video_capture.neon_backend.plugin import Neon_Manager
 
 # UI Platform tweaks
 if platform.system() == "Linux":
@@ -183,7 +183,7 @@ class Service_UI(System_Plugin_Base):
                 "Activate Neon",
                 lambda: self.notify_all(
                     {
-                        "subject": Neon_Manager.SUBJECT_REQUEST_AUTO_ACTIVATE,
+                        "subject": "bleh", #Neon_Manager.SUBJECT_REQUEST_AUTO_ACTIVATE,
                         "scene": False,
                         "eyes": True,
                     }

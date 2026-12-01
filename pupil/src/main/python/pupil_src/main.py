@@ -149,10 +149,6 @@ def launcher():
        ``eye_process.should_start``: Starts the eye process
     """
 
-    print("******** launcher")
-    print(sys.argv)
-    print("********")
-
     # Reliable msg dispatch to the IPC via push bridge.
     def pull_pub(ipc_pub_url, pull):
         ctx = zmq.Context.instance()
@@ -365,6 +361,10 @@ def process_notification(
     app_version,
     parsed_args,
 ):
+
+    print("************")
+    print(topic)
+
     if "notify.eye_process.should_start" in topic:
         eye_id = notification["eye_id"]
         Process(

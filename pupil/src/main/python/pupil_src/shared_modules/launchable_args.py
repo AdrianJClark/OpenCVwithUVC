@@ -34,11 +34,6 @@ class PupilArgParser:
             "service": "low latency real-time processing with constrained feature set",
         }
 
-        print("********")
-        print(sys.argv)
-        print("********")
-
-
         self.main_parser = HelpfulArgumentParser(allow_abbrev=False)
 
         if running_from_bundle:

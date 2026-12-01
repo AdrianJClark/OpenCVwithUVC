@@ -48,8 +48,14 @@ chaquopy {
             install "opencv_python-4.14.0+f2f0bcb-cp313-cp313-android_24_arm64_v8a.whl"
             install "pupil_detectors-2.0.3.dev0+gcd297a0bc.d20261023-cp313-cp313-android_24_arm64_v8a.whl"
             install "pupil_labs_uvc-1.0.9.dev0+g45506641a.d20261119-cp313-cp313-android_24_arm64_v8a.whl"
+            install "ndsi-1.4.6.dev6+g5fb48ff35.d20261028-cp313-cp313-android_24_arm64_v8a.whl"
             install "rich"
             install "PyOpenGL"
+            install "typing_extensions"
+            install "scipy"
+            install "scikit-learn"
+            install "https://github.com/zeromq/pyre/archive/refs/tags/v0.3.5.zip"
+            install "click"
             options "--extra-index-url", "https://chaquo.com/pypi-upstream/"
         }
     }
