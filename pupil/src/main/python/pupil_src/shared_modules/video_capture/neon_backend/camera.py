@@ -76,7 +76,26 @@ class NeonCameraInterface:
     def find_all_connected_device_uids(
         specs: Iterable[CameraSpec] = (SCENE_CAM_SPEC, MODULE_SPEC)
     ) -> List[Tuple[CameraSpec, str]]:
-        devices: List[UVCDeviceInfo] = uvc.device_list()  # type: ignore
+
+        from java import jclass
+        javaUVCDevicesBridge = jclass("com.pupillabs.pupil.JavaUVCDevicesBridge")
+        javaUVCDevices = javaUVCDevicesBridge.getDevices().toArray()
+        devices: List[UVCDeviceInfo] = []  # type: ignore
+        for javaUVCdevice in javaUVCDevices:
+            device: UVCDeviceInfo = {
+                "name": javaUVCdevice.name,
+                "manufacturer": javaUVCdevice.manufacturer,
+                "serialNumber": javaUVCdevice.serialNumber,
+                "idProduct": javaUVCdevice.idProduct,
+                "idVendor": javaUVCdevice.idVendor,
+                "uid": javaUVCdevice.uid,
+                #'device_address':device_address,
+                #'bus_number':bus_number,
+            }
+            devices.append(device)
+            #print(f"uid: {device.uid}, idVendor: {device.idVendor}, idProduct: {device.idProduct}")
+
+        #devices: List[UVCDeviceInfo] = uvc.device_list()  # type: ignore
         found: List[Tuple[CameraSpec, str]] = []
         print(f"******* devices: {devices}")
 
@@ -86,6 +105,8 @@ class NeonCameraInterface:
                 found.append((spec, device["uid"]))
             except StopIteration:
                 pass
+
+        print(f"******** found: {found}")
         return found
 
     def get_shared_frame(self, timeout: float = 0.0) -> Optional[GrayFrameProtocol]:

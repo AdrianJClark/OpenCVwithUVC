@@ -58,13 +58,14 @@ import java.util.List;
  * on the device) now.
  */
 public final class MainActivity extends BaseActivity implements CameraDialog.CameraDialogParent {
+
 	private static final boolean DEBUG = true;	// FIXME set false when production
 	private static final String TAG = "MainActivity";
 
 	private static final float[] BANDWIDTH_FACTORS = { 0.5f, 0.5f };
 
 	// for accessing USB and USB camera
-	private USBMonitor mUSBMonitor;
+	public static USBMonitor mUSBMonitor;
 
 	//private UVCCameraHandler mHandlerR;
 	//private SurfaceView mUVCCameraViewR;

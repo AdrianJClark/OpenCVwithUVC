@@ -47,7 +47,7 @@ chaquopy {
             install "msgpack-1.2.4-py3-none-any.whl"
             install "opencv_python-4.14.0+f2f0bcb-cp313-cp313-android_24_arm64_v8a.whl"
             install "pupil_detectors-2.0.3.dev0+gcd297a0bc.d20261023-cp313-cp313-android_24_arm64_v8a.whl"
-            install "pupil_labs_uvc-1.0.9.dev0+g45506641a.d20261119-cp313-cp313-android_24_arm64_v8a.whl"
+            install "pupil_labs_uvc-1.0.9.dev2+g86e4d9480.d20261202-cp313-cp313-android_24_arm64_v8a.whl"
             install "ndsi-1.4.6.dev6+g5fb48ff35.d20261028-cp313-cp313-android_24_arm64_v8a.whl"
             install "rich"
             install "PyOpenGL"

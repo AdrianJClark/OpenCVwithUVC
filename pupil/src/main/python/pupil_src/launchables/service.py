@@ -57,9 +57,6 @@ def service(
     import zmq
     import zmq_tools
 
-    print("*************")
-    print("service start")
-    
     # zmq ipc setup
     zmq_ctx = zmq.Context()
     ipc_pub = zmq_tools.Msg_Dispatcher(zmq_ctx, ipc_push_url)
@@ -88,15 +85,11 @@ def service(
         n = {"subject": "eye_process.should_stop", "eye_id": eye_id}
         ipc_pub.notify(n)
 
-    print("************* 1")
-
     try:
         # helpers/utils
         os.environ["PYOPENGL_PLATFORM"] = "egl"
 
         from types import ModuleType
-
-        print("************* 2")
 
         # Create a fake/mock pyglui module so the imports don't crash
         mock_pyglui = ModuleType("pyglui")
@@ -111,8 +104,6 @@ def service(
         mock_pyglui.ui.Button = DummyUIElement
         mock_pyglui.ui.Selector = DummyUIElement
         mock_pyglui.ui.Color_Legend = DummyUIElement
-
-        print("************* 3")
 
         # Inject it into Python's global module path before importing blink_detection
         sys.modules["pyglui"] = mock_pyglui
@@ -133,7 +124,6 @@ def service(
         from signal_compat import install_signal_compat
         install_signal_compat()
 
-        print("************* 3a")
         import audio
         from background_helper import IPC_Logging_Task_Proxy
         from blink_detection import Blink_Detection
@@ -141,14 +131,12 @@ def service(
             available_calibration_choreography_plugins,
             patch_loaded_plugins_with_choreography_plugin,
         )
-        print("************* 3b")
         from file_methods import Persistent_Dict
         from fixation_detector import Fixation_Detector
         from gaze_mapping import registered_gazer_classes
         from methods import delta_t, get_system_info
         from network_api import NetworkApiPlugin
 
-        print("************* 3c")
         # Plug-ins
         from plugin import Plugin, Plugin_List, import_runtime_plugins
         from pupil_groups import Pupil_Groups
@@ -156,8 +144,6 @@ def service(
 #        from uvc import get_time_monotonic
         from version_utils import parse_version
         from video_capture.neon_backend.plugin import Neon_Manager
-
-        print("************* 4")
 
         IPC_Logging_Task_Proxy.push_url = ipc_push_url
 
@@ -173,7 +159,6 @@ def service(
 
         signal.signal(signal.SIGINT, interrupt_handler)
 
-        print("*************")
         print(f"Application Version: {version}")
         print(f"System Info: {get_system_info()}")
         print(f"Debug flag: {debug}")

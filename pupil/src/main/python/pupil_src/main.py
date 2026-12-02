@@ -192,7 +192,9 @@ def launcher():
         from rich.logging import RichHandler
 
         # Get the root logger
-        logger = logging.getLogger()
+        logger = logging.getLogger("pupil_log_sink")
+        logger.propagate = False
+
         # set log level
         logger.setLevel(logging.NOTSET)
         # Stream to file
@@ -362,8 +364,7 @@ def process_notification(
     parsed_args,
 ):
 
-    print("************")
-    print(topic)
+    print(f"************ TOPIC: {topic}")
 
     if "notify.eye_process.should_start" in topic:
         eye_id = notification["eye_id"]
