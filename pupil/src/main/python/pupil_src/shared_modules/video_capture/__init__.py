@@ -47,10 +47,10 @@ logger = logging.getLogger(__name__)
 source_classes = [UVC_Source]
 manager_classes = [UVC_Manager]
 
-#try:
-from .ndsi_backend import NDSI_Manager, NDSI_Source
-#except ImportError:
-logger.info("Install pyndsi to use the Pupil Mobile backend")
-#else:
-source_classes.append(NDSI_Source)
-manager_classes.append(NDSI_Manager)
+try:
+    from .ndsi_backend import NDSI_Manager, NDSI_Source
+except ImportError:
+    logger.info("Install pyndsi to use the Pupil Mobile backend")
+else:
+    source_classes.append(NDSI_Source)
+    manager_classes.append(NDSI_Manager)

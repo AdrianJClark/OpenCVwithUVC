@@ -78,6 +78,8 @@ class NeonCameraInterface:
     ) -> List[Tuple[CameraSpec, str]]:
         devices: List[UVCDeviceInfo] = uvc.device_list()  # type: ignore
         found: List[Tuple[CameraSpec, str]] = []
+        print(f"******* devices: {devices}")
+
         for device in devices:
             try:
                 spec = next(spec for spec in specs if spec.matches_device(device))
