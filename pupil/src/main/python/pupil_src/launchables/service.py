@@ -124,6 +124,53 @@ def service(
         from signal_compat import install_signal_compat
         install_signal_compat()
 
+        import socket
+        from java.net import Inet4Address, NetworkInterface
+        from pyre import zhelper
+
+
+        def android_get_ifaddrs():
+            interfaces = []
+            net_ifaces = NetworkInterface.getNetworkInterfaces()
+
+            while net_ifaces.hasMoreElements():
+                iface = net_ifaces.nextElement()
+                # Skip loopback or inactive interfaces
+                if iface.isLoopback() or not iface.isUp():
+                    continue
+
+                name = str(iface.getName())
+                for iface_addr in iface.getInterfaceAddresses().toArray():
+                    addr = iface_addr.getAddress()
+                    # pyre / zbeacon uses IPv4 UDP broadcasts
+                    if isinstance(addr, Inet4Address):
+                        ip = str(addr.getHostAddress())
+                        bcast_obj = iface_addr.getBroadcast()
+                        bcast = str(bcast_obj.getHostAddress()) if bcast_obj else "255.255.255.255"
+
+                        # Calculate netmask from prefix length
+                        prefix = iface_addr.getNetworkPrefixLength()
+                        mask_int = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
+                        netmask = socket.inet_ntoa(mask_int.to_bytes(4, "big"))
+
+                        interfaces.append({
+                            name: {
+                                socket.AF_INET: {
+                                    "addr": ip,
+                                    "netmask": netmask,
+                                    "broadcast": bcast,
+                                }
+                            }
+                        })
+            return interfaces
+
+
+        # Override pyre's broken ctypes implementation
+        zhelper.get_ifaddrs = android_get_ifaddrs
+
+        # Now import and start Pyre normally
+        from pyre import Pyre
+
         import audio
         from background_helper import IPC_Logging_Task_Proxy
         from blink_detection import Blink_Detection
@@ -195,7 +242,7 @@ def service(
             os.path.join(g_pool.user_dir, "plugins")
         )
         user_launchable_plugins = [
-            Service_UI,
+            #Service_UI,
             Pupil_Groups,
             NetworkApiPlugin,
             Blink_Detection,
@@ -210,7 +257,7 @@ def service(
         name_by_index = [pupil_datum.__name__ for pupil_datum in plugin_by_index]
         plugin_by_name = dict(zip(name_by_index, plugin_by_index))
         default_plugins = [
-            ("Service_UI", {}),
+            # ("Service_UI", {}),
             ("Neon_Manager", {}),
             # Calibration choreography plugin is added bellow by calling
             # patch_world_session_settings_with_choreography_plugin

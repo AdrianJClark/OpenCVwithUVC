@@ -135,7 +135,7 @@ def eye(
 
         # monitoring
         import psutil
-        from av_writer import JPEG_Writer, MPEG_Writer, NonMonotonicTimestampError
+        #from av_writer import JPEG_Writer, MPEG_Writer, NonMonotonicTimestampError
         from background_helper import IPC_Logging_Task_Proxy
         from file_methods import Persistent_Dict
         from gl_utils import (
@@ -637,17 +637,17 @@ def eye(
                         start_time_synced = notification["start_time_synced"]
                         logger.debug(f"Saving eye video to: {g_pool.rec_path}")
                         video_path = os.path.join(g_pool.rec_path, f"eye{eye_id}.mp4")
-                        if raw_mode and frame and g_pool.capture.jpeg_support:
-                            g_pool.writer = JPEG_Writer(video_path, start_time_synced)
-                        elif hasattr(g_pool.capture._recent_frame, "h264_buffer"):
-                            g_pool.writer = H264Writer(
-                                video_path,
-                                g_pool.capture.frame_size[0],
-                                g_pool.capture.frame_size[1],
-                                g_pool.capture.frame_rate,
-                            )
-                        else:
-                            g_pool.writer = MPEG_Writer(video_path, start_time_synced)
+                        # if raw_mode and frame and g_pool.capture.jpeg_support:
+                        #     g_pool.writer = JPEG_Writer(video_path, start_time_synced)
+                        # elif hasattr(g_pool.capture._recent_frame, "h264_buffer"):
+                        #     g_pool.writer = H264Writer(
+                        #         video_path,
+                        #         g_pool.capture.frame_size[0],
+                        #         g_pool.capture.frame_size[1],
+                        #         g_pool.capture.frame_rate,
+                        #     )
+                        # else:
+                        #     g_pool.writer = MPEG_Writer(video_path, start_time_synced)
                 elif subject == "recording.stopped":
                     if g_pool.writer:
                         logger.debug("Done recording.")
@@ -748,19 +748,19 @@ def eye(
                 except ZeroDivisionError:
                     pass
 
-                if g_pool.writer:
-                    try:
-                        g_pool.writer.write_video_frame(frame)
-                    except NonMonotonicTimestampError as e:
-                        logger.error(
-                            "Recorder received non-monotonic timestamp!"
-                            " Stopping the recording!"
-                        )
-                        logger.debug(str(e))
-                        ipc_socket.notify({"subject": "recording.should_stop"})
-                        ipc_socket.notify(
-                            {"subject": "recording.should_stop", "remote_notify": "all"}
-                        )
+                # if g_pool.writer:
+                #     try:
+                #         g_pool.writer.write_video_frame(frame)
+                #     except NonMonotonicTimestampError as e:
+                #         logger.error(
+                #             "Recorder received non-monotonic timestamp!"
+                #             " Stopping the recording!"
+                #         )
+                #         logger.debug(str(e))
+                #         ipc_socket.notify({"subject": "recording.should_stop"})
+                #         ipc_socket.notify(
+                #             {"subject": "recording.should_stop", "remote_notify": "all"}
+                #         )
 
                 for result in event.get(EVENT_KEY, ()):
                     pupil_socket.send(result)

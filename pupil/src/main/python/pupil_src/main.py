@@ -27,7 +27,7 @@ default_args = {
     "profile": False,
     "version": False,
     "hide_ui": False,
-    "port": 50020,
+    "port": 50019,
     "skip_driver_installation": False,
 }
 parsed_args, unknown_args = PupilArgParser().parse(running_from_bundle, **default_args)

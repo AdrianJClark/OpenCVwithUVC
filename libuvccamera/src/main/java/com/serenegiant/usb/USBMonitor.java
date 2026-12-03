@@ -428,16 +428,18 @@ public final class USBMonitor {
 						mUsbManager.requestPermission(device, mPermissionIntent);
 					} catch (final Exception e) {
 						// Android5.1.xのGALAXY系でandroid.permission.sec.MDM_APP_MGMTという意味不明の例外生成するみたい
-						Log.w(TAG, e);
+						Log.w(TAG, "process cancel1: " + e);
 						processCancel(device);
 						result = true;
 					}
 				}
 			} else {
+				Log.w(TAG, "process cancel2");
 				processCancel(device);
 				result = true;
 			}
 		} else {
+			Log.w(TAG, "process cancel3");
 			processCancel(device);
 			result = true;
 		}
@@ -483,6 +485,7 @@ public final class USBMonitor {
 						}
 					} else {
 						// failed to get permission
+						Log.w(TAG, "process cancel4");
 						processCancel(device);
 					}
 				}
@@ -575,7 +578,7 @@ public final class USBMonitor {
 
 	private final void processCancel(final UsbDevice device) {
 		if (destroyed) return;
-		if (DEBUG) Log.v(TAG, "processCancel:");
+		Log.w(TAG, "processCancel5:");
 		updatePermission(device, false);
 		if (mOnDeviceConnectListener != null) {
 			mAsyncHandler.post(new Runnable() {

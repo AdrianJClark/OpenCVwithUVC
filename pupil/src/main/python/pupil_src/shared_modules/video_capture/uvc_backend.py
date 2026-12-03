@@ -79,7 +79,26 @@ class UVC_Source(Base_Source):
             else:
                 self.verify_drivers()
 
-        self.devices = uvc.Device_List()
+        #self.devices = uvc.Device_List()
+        from java import jclass
+        javaUVCDevicesBridge = jclass("com.pupillabs.pupil.JavaUVCDevicesBridge")
+        javaUVCDevices = javaUVCDevicesBridge.getDevices().toArray()
+        self.devices: List[UVCDeviceInfo] = []  # type: ignore
+        for javaUVCdevice in javaUVCDevices:
+            device: UVCDeviceInfo = {
+                "name": javaUVCdevice.manufacturer,
+                "manufacturer": javaUVCdevice.manufacturer,
+                "serialNumber": javaUVCdevice.serialNumber,
+                "idProduct": javaUVCdevice.idProduct,
+                "idVendor": javaUVCdevice.idVendor,
+                "uid": javaUVCdevice.uid,
+                #'device_address':device_address,
+                #'bus_number':bus_number,
+            }
+            self.devices.append(device)
+            #print(f"uid: {device.uid}, idVendor: {device.idVendor}, idProduct: {device.idProduct}")
+
+        print(f"**************** DEVICES2: {self.devices}")
 
         devices_by_name = {dev["name"]: dev for dev in self.devices}
 
@@ -104,13 +123,18 @@ class UVC_Source(Base_Source):
                 pass
             assert preferred_names
 
+            print(f"PREFERRED NAMES: {preferred_names} - DEVICE NAMES: {devices_by_name.keys()}")
             # try to init by name
             for name in preferred_names:
                 for d_name in devices_by_name.keys():
                     if name in d_name:
-                        uid_for_name = devices_by_name[d_name]["uid"]
+                        pid_for_name = devices_by_name[d_name]["idProduct"]
+                        vid_for_name = devices_by_name[d_name]["idVendor"]
+                        sn_for_name = devices_by_name[d_name]["serialNumber"]
+                        usbControlBlockInfo = javaUVCDevicesBridge.openDevice(pid_for_name, vid_for_name);
+                        print(f"FOUND ONE: {d_name} - PID: {pid_for_name} - VID: {vid_for_name} - SN: {sn_for_name} - FID: {usbControlBlockInfo.fd} - BUSNum: {usbControlBlockInfo.busnum} - DevNum: {usbControlBlockInfo.devnum}")
                         try:
-                            self.uvc_capture = uvc.Capture(uid_for_name)
+                            self.uvc_capture = uvc.Capture(pid_for_name, vid_for_name, sn_for_name, usbControlBlockInfo.fd, usbControlBlockInfo.busnum, usbControlBlockInfo.devnum)
                             break
                         except uvc.OpenError:
                             logger.info(

@@ -119,19 +119,6 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 
 		mUSBMonitor = new USBMonitor(this, mOnDeviceConnectListener);
 
-		if (!Python.isStarted()) {
-			Python.start(new AndroidPlatform(this));
-		}
-
-		Python python = Python.getInstance();
-		List<PyObject> sysargv = python.getModule("sys").get("argv").asList();
-		sysargv.clear();
-		sysargv.add(PyObject.fromJava("main.py"));
-		sysargv.add(PyObject.fromJava("service"));
-
-		pythonModule = python.getModule("main"); // Points to process_image.py
-		pythonModule.callAttr("launch");
-
 		imageView = this.findViewById(R.id.result_view);
 
 //		Bitmap inputBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.sample_image);
@@ -178,6 +165,19 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 	protected void onStart() {
 		super.onStart();
 		mUSBMonitor.register();
+
+		if (!Python.isStarted()) {
+			Python.start(new AndroidPlatform(this));
+		}
+
+		Python python = Python.getInstance();
+		List<PyObject> sysargv = python.getModule("sys").get("argv").asList();
+		sysargv.clear();
+		sysargv.add(PyObject.fromJava("main.py"));
+		sysargv.add(PyObject.fromJava("service"));
+
+		pythonModule = python.getModule("main"); // Points to process_image.py
+		pythonModule.callAttr("launch");
 	}
 
 	@Override
@@ -239,28 +239,28 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 	private final OnDeviceConnectListener mOnDeviceConnectListener = new OnDeviceConnectListener() {
 		@Override
 		public void onAttach(final UsbDevice device) {
-			if (DEBUG) Log.v(TAG, "onAttach:" + device);
+			Log.w(TAG, "onAttach:" + device);
 			Toast.makeText(MainActivity.this, "USB_DEVICE_ATTACHED", Toast.LENGTH_SHORT).show();
 		}
 
 		@Override
 		public void onConnect(final UsbDevice device, final UsbControlBlock ctrlBlock, final boolean createNew) {
-			if (DEBUG) Log.v(TAG, "onConnect:" + device);
-			if (settingCameraLeft) {
+			Log.w(TAG, "onConnect:" + device);
+			/*if (settingCameraLeft) {
 				if (!mHandlerL.isOpened()) {
 					mHandlerL.open(ctrlBlock);
 					mHandlerL.setFrameCallback(mIFrameCallbackL, UVCCamera.PIXEL_FORMAT_RGBX);
-					mLeftPreviewSurface = mUVCCameraViewL./*getHolder().*/getSurface();
+					mLeftPreviewSurface = mUVCCameraViewL./ *getHolder().* /getSurface();
 					mHandlerL.startPreview(mLeftPreviewSurface);
 				}
 			} else {
-				/*if (!mHandlerR.isOpened()) {
+				/ *if (!mHandlerR.isOpened()) {
 					mHandlerR.open(ctrlBlock);
 					mHandlerR.setFrameCallback(mIFrameCallbackR, UVCCamera.PIXEL_FORMAT_RGBX);
 					mRightPreviewSurface = mUVCCameraViewR.getHolder().getSurface();
 					mHandlerR.startPreview(mRightPreviewSurface);
-				}*/
-			}
+				}* /
+			}*/
 		}
 
 		private final IFrameCallback mIFrameCallbackL = new IFrameCallback() {
@@ -293,11 +293,11 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 
 		@Override
 		public void onDisconnect(final UsbDevice device, final UsbControlBlock ctrlBlock) {
-			if (DEBUG) Log.v(TAG, "onDisconnect:" + device);
-			if ((mHandlerL != null) && !mHandlerL.isEqual(device)) {
-				/*queueEvent(new Runnable() {
+			Log.w(TAG, "onDisconnect:" + device);
+			/*if ((mHandlerL != null) && !mHandlerL.isEqual(device)) {
+				/ *queueEvent(new Runnable() {
 					@Override
-					public void run() {*/
+					public void run() {* /
 				mHandlerL.close();
 				if (mLeftPreviewSurface != null) {
 					mLeftPreviewSurface.release();
@@ -305,8 +305,8 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 				}
 				//	setCameraButton();
 					/*}
-				}, 0);*/
-			}/* else if ((mHandlerR != null) && !mHandlerR.isEqual(device)) {
+				}, 0);* /
+			}/ * else if ((mHandlerR != null) && !mHandlerR.isEqual(device)) {
 				/ *queueEvent(new Runnable() {
 					@Override
 					public void run() {* /
@@ -329,7 +329,7 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 
 		@Override
 		public void onCancel(final UsbDevice device) {
-			if (DEBUG) Log.v(TAG, "onCancel:");
+			if (DEBUG) Log.v(TAG, "onCancel: " + device);
 		}
 	};
 
