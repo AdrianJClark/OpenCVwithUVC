@@ -595,7 +595,7 @@ def eye(
         g_pool.graphs = [cpu_graph, fps_graph]
 
         # set the last saved window size
-        on_resize(main_window, *glfw.get_framebuffer_size(main_window))
+        # on_resize(main_window, *glfw.get_framebuffer_size(main_window))
 
         should_publish_frames = False
         frame_publish_format = "jpeg"

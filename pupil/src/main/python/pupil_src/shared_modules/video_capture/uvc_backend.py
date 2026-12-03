@@ -79,24 +79,7 @@ class UVC_Source(Base_Source):
             else:
                 self.verify_drivers()
 
-        #self.devices = uvc.Device_List()
-        from java import jclass
-        javaUVCDevicesBridge = jclass("com.pupillabs.pupil.JavaUVCDevicesBridge")
-        javaUVCDevices = javaUVCDevicesBridge.getDevices().toArray()
-        self.devices: List[UVCDeviceInfo] = []  # type: ignore
-        for javaUVCdevice in javaUVCDevices:
-            device: UVCDeviceInfo = {
-                "name": javaUVCdevice.manufacturer,
-                "manufacturer": javaUVCdevice.manufacturer,
-                "serialNumber": javaUVCdevice.serialNumber,
-                "idProduct": javaUVCdevice.idProduct,
-                "idVendor": javaUVCdevice.idVendor,
-                "uid": javaUVCdevice.uid,
-                #'device_address':device_address,
-                #'bus_number':bus_number,
-            }
-            self.devices.append(device)
-            #print(f"uid: {device.uid}, idVendor: {device.idVendor}, idProduct: {device.idProduct}")
+        self.devices = uvc.Device_List()
 
         print(f"**************** DEVICES2: {self.devices}")
 
@@ -105,6 +88,7 @@ class UVC_Source(Base_Source):
         # if uid is supplied we init with that
         if uid:
             try:
+                print(f"&&&&&&&&&&& UVC_SOURCE INIT 1");
                 self.uvc_capture = uvc.Capture(uid)
             except uvc.OpenError:
                 logger.warning(
@@ -123,22 +107,21 @@ class UVC_Source(Base_Source):
                 pass
             assert preferred_names
 
-            print(f"PREFERRED NAMES: {preferred_names} - DEVICE NAMES: {devices_by_name.keys()}")
+            from java import jclass
+            javaUVCDevicesBridge = jclass("com.pupillabs.pupil.JavaUVCDevicesBridge")
+
             # try to init by name
             for name in preferred_names:
                 for d_name in devices_by_name.keys():
                     if name in d_name:
-                        pid_for_name = devices_by_name[d_name]["idProduct"]
-                        vid_for_name = devices_by_name[d_name]["idVendor"]
-                        sn_for_name = devices_by_name[d_name]["serialNumber"]
-                        usbControlBlockInfo = javaUVCDevicesBridge.openDevice(pid_for_name, vid_for_name);
-                        print(f"FOUND ONE: {d_name} - PID: {pid_for_name} - VID: {vid_for_name} - SN: {sn_for_name} - FID: {usbControlBlockInfo.fd} - BUSNum: {usbControlBlockInfo.busnum} - DevNum: {usbControlBlockInfo.devnum}")
+                        uid_for_name = devices_by_name[d_name]["uid"]
                         try:
-                            self.uvc_capture = uvc.Capture(pid_for_name, vid_for_name, sn_for_name, usbControlBlockInfo.fd, usbControlBlockInfo.busnum, usbControlBlockInfo.devnum)
+                            print(f"&&&&&&&&&&& UVC_SOURCE INIT 2");
+                            self.uvc_capture = uvc.Capture(uid_for_name)
                             break
                         except uvc.OpenError:
                             logger.info(
-                                f"{uid_for_name} matches {name} but is already in use "
+                                f"UID: {uid_for_name} - matches {name} but is already in use "
                                 "or blocked."
                             )
                         except uvc.InitError:
@@ -457,11 +440,13 @@ class UVC_Source(Base_Source):
         current_fps = self.uvc_capture.frame_rate
         current_uvc_controls = self._get_uvc_controls()
         self.uvc_capture.close()
+        print(f"&&&&&&&&&&& UVC_SOURCE INIT 3");
         self.uvc_capture = uvc.Capture(uid)
         self.configure_capture(current_size, current_fps, current_uvc_controls)
         self.update_menu()
 
     def _init_capture(self, uid, backup_uvc_controls={}):
+        print(f"&&&&&&&&&&& UVC_SOURCE INIT 4");
         self.uvc_capture = uvc.Capture(uid)
         self.configure_capture(
             self.frame_size_backup, self.frame_rate_backup, backup_uvc_controls
@@ -504,51 +489,53 @@ class UVC_Source(Base_Source):
     def recent_events(self, events):
         was_online = self.online
 
-        try:
-            frame = self.uvc_capture.get_frame(0.05)
+        #try:
+        frame = self.uvc_capture.get_frame(1)
 
-            if np.isclose(frame.timestamp, 0):
-                # sometimes (probably only on windows) after disconnections, the first frame has 0 ts
-                logger.debug(
-                    "Received frame with invalid timestamp."
-                    " This can happen after a disconnect."
-                    " Frame will be dropped!"
-                )
-                return
+        if np.isclose(frame.timestamp, 0):
+            # sometimes (probably only on windows) after disconnections, the first frame has 0 ts
+            logger.debug(
+                "Received frame with invalid timestamp."
+                " This can happen after a disconnect."
+                " Frame will be dropped!"
+            )
+            return
 
-            if self.preferred_exposure_time:
-                target = self.preferred_exposure_time.calculate_based_on_frame(frame)
-                if target is not None:
-                    self.exposure_time = target
+        if self.preferred_exposure_time:
+            target = self.preferred_exposure_time.calculate_based_on_frame(frame)
+            if target is not None:
+                self.exposure_time = target
 
-            if self.stripe_detector and self.stripe_detector.require_restart(frame):
-                # set the self.frame_rate in order to restart
-                self.frame_rate = self.frame_rate
-                logger.debug("Stripes detected")
+        if self.stripe_detector and self.stripe_detector.require_restart(frame):
+            # set the self.frame_rate in order to restart
+            self.frame_rate = self.frame_rate
+            logger.debug("Stripes detected")
 
-        except (uvc.StreamError, TimeoutError):
-            self._recent_frame = None
-            self._restart_logic()
-        except (AttributeError, uvc.InitError):
-            self._recent_frame = None
-            time.sleep(0.02)
-            self._restart_logic()
+#         except (uvc.StreamError, TimeoutError):
+#             self._recent_frame = None
+#             print("STREAM ERROR: TimeoutError")
+#             self._restart_logic()
+#         except (AttributeError, uvc.InitError):
+#             self._recent_frame = None
+#             time.sleep(0.02)
+#             print("AttributeError, uvc.InitError")
+#             self._restart_logic()
+#         else:
+        if self.ts_offset is not None:
+            # c930 timestamps need to be set here. The camera does not provide valid pts from device
+            frame.timestamp = uvc.get_time_monotonic() + self.ts_offset
+
+        if self._last_ts is not None and frame.timestamp <= self._last_ts:
+            logger.debug(
+                "Received non-monotonic timestamps from UVC! Dropping frame."
+                f" Last: {self._last_ts}, current: {frame.timestamp}"
+            )
         else:
-            if self.ts_offset is not None:
-                # c930 timestamps need to be set here. The camera does not provide valid pts from device
-                frame.timestamp = uvc.get_time_monotonic() + self.ts_offset
-
-            if self._last_ts is not None and frame.timestamp <= self._last_ts:
-                logger.debug(
-                    "Received non-monotonic timestamps from UVC! Dropping frame."
-                    f" Last: {self._last_ts}, current: {frame.timestamp}"
-                )
-            else:
-                self._last_ts = frame.timestamp
-                frame.timestamp -= self.g_pool.timebase.value
-                self._recent_frame = frame
-                events["frame"] = frame
-            self._restart_in = 3
+            self._last_ts = frame.timestamp
+            frame.timestamp -= self.g_pool.timebase.value
+            self._recent_frame = frame
+            events["frame"] = frame
+        self._restart_in = 3
 
         if was_online != self.online:
             self.update_menu()

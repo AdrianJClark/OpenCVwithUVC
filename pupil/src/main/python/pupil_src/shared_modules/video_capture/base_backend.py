@@ -165,6 +165,8 @@ class Base_Source(Plugin):
         Do not overwrite this in inherited classes. Use ui_elements() instead.
         """
 
+        return
+
         del self.menu[:]
 
         if self.manual_mode:

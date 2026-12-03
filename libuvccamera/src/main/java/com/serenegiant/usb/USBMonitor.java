@@ -453,6 +453,7 @@ public final class USBMonitor {
 	 * @throws SecurityException パーミッションがなければSecurityExceptionを投げる
 	 */
 	public UsbControlBlock openDevice(final UsbDevice device) throws SecurityException {
+		Log.w(TAG, "openDevice:device=" + device);
 		if (hasPermission(device)) {
 			UsbControlBlock result = mCtrlBlocks.get(device);
 			if (result == null) {
@@ -558,7 +559,7 @@ public final class USBMonitor {
 		mAsyncHandler.post(new Runnable() {
 			@Override
 			public void run() {
-				if (DEBUG) Log.v(TAG, "processConnect:device=" + device);
+				/*if (DEBUG)*/ Log.w(TAG, "processConnect:device=" + device);
 				UsbControlBlock ctrlBlock;
 				final boolean createNew;
 				ctrlBlock = mCtrlBlocks.get(device);

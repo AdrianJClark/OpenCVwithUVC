@@ -77,25 +77,7 @@ class NeonCameraInterface:
         specs: Iterable[CameraSpec] = (SCENE_CAM_SPEC, MODULE_SPEC)
     ) -> List[Tuple[CameraSpec, str]]:
 
-        from java import jclass
-        javaUVCDevicesBridge = jclass("com.pupillabs.pupil.JavaUVCDevicesBridge")
-        javaUVCDevices = javaUVCDevicesBridge.getDevices().toArray()
-        devices: List[UVCDeviceInfo] = []  # type: ignore
-        for javaUVCdevice in javaUVCDevices:
-            device: UVCDeviceInfo = {
-                "name": javaUVCdevice.name,
-                "manufacturer": javaUVCdevice.manufacturer,
-                "serialNumber": javaUVCdevice.serialNumber,
-                "idProduct": javaUVCdevice.idProduct,
-                "idVendor": javaUVCdevice.idVendor,
-                "uid": javaUVCdevice.uid,
-                #'device_address':device_address,
-                #'bus_number':bus_number,
-            }
-            devices.append(device)
-            #print(f"uid: {device.uid}, idVendor: {device.idVendor}, idProduct: {device.idProduct}")
-
-        #devices: List[UVCDeviceInfo] = uvc.device_list()  # type: ignore
+        devices: List[UVCDeviceInfo] = uvc.device_list()  # type: ignore
         found: List[Tuple[CameraSpec, str]] = []
         print(f"******* devices: {devices}")
 
