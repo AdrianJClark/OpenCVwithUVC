@@ -33,13 +33,11 @@ public class JavaUVCDevicesBridge
         List<UsbDevice> devices = MainActivity.mUSBMonitor.getDeviceList();
         for (UsbDevice device : devices) {
             if (device.getProductId() == pid && device.getVendorId() == vid) {
-                Log.w("JavaUVCDevicesBridge", "****** FOUND: " + device.getProductId() + ":" + device.getVendorId());
                 if (!MainActivity.mUSBMonitor.hasPermission(device)) {
                     MainActivity.mUSBMonitor.requestPermission(device);
                 } else {
                     USBMonitor.UsbControlBlock connection = MainActivity.mUSBMonitor.openDevice(device);
                     int fd = connection.getFileDescriptor();
-                    Log.w("JavaUVCDevicesBridge", "****** connectionfd: " + connection.getFileDescriptor());
                     return fd;
                 }
             }

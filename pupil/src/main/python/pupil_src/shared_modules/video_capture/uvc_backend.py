@@ -88,7 +88,6 @@ class UVC_Source(Base_Source):
         # if uid is supplied we init with that
         if uid:
             try:
-                print(f"&&&&&&&&&&& UVC_SOURCE INIT 1");
                 self.uvc_capture = uvc.Capture(uid)
             except uvc.OpenError:
                 logger.warning(
@@ -116,7 +115,6 @@ class UVC_Source(Base_Source):
                     if name in d_name:
                         uid_for_name = devices_by_name[d_name]["uid"]
                         try:
-                            print(f"&&&&&&&&&&& UVC_SOURCE INIT 2");
                             self.uvc_capture = uvc.Capture(uid_for_name)
                             break
                         except uvc.OpenError:

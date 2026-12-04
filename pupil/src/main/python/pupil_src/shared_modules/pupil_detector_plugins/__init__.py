@@ -39,13 +39,13 @@ def available_detector_plugins() -> T.List[T.Type[PupilDetectorPlugin]]:
 
     all_plugins: T.List[T.Type[PupilDetectorPlugin]] = [Detector2DPlugin]
 
-    try:
-        from .pye3d_plugin import Pye3DPlugin
-    except ImportError:
-        logger.warning("Refraction corrected 3D pupil detector not available!")
-        logger.debug(traceback.format_exc())
-    else:
-        logger.debug("Using refraction corrected 3D pupil detector.")
-        all_plugins.append(Pye3DPlugin)
+    #try:
+    from .pye3d_plugin import Pye3DPlugin
+#     except ImportError:
+#         logger.warning("Refraction corrected 3D pupil detector not available!")
+#         logger.debug(traceback.format_exc())
+#     else:
+    logger.debug("Using refraction corrected 3D pupil detector.")
+    all_plugins.append(Pye3DPlugin)
 
     return all_plugins
