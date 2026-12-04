@@ -27,6 +27,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
+import android.os.Message;
 import android.util.Log;
 import android.view.Surface;
 import android.widget.CompoundButton;
@@ -48,8 +49,22 @@ import com.serenegiant.usbcameracommon.UVCCameraHandlerMultiSurface;
 import com.pupillabs.pupil.MyCallbackListener;
 import com.serenegiant.widget.UVCCameraTextureView;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import org.msgpack.core.MessagePack;
+import org.msgpack.core.MessageUnpacker;
+import org.msgpack.value.ValueType;
+import org.zeromq.SocketType;
+import org.zeromq.ZContext;
+import org.zeromq.ZMQ;
+import org.zeromq.ZMsg;
 
 /**
  * Show side by side view from two camera.
@@ -92,6 +107,8 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 	PyObject pythonModule;
 	ImageView imageView;
 
+	ExecutorService executor;
+
 	@Override
 	protected void onCreate(final Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -121,6 +138,7 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 
 		imageView = this.findViewById(R.id.result_view);
 
+		executor = Executors.newSingleThreadExecutor();
 //		Bitmap inputBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.sample_image);
 //
 //		//  Compress Bitmap to Byte Array
@@ -144,6 +162,45 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 //		imageView.setImageBitmap(resultBitmap);
 	}
 
+	public static Object unpackDynamic(MessageUnpacker unpacker) throws IOException {
+		ValueType type = unpacker.getNextFormat().getValueType();
+		switch (type) {
+			case NIL:
+				unpacker.unpackNil();
+				return null;
+			case BOOLEAN:
+				return unpacker.unpackBoolean();
+			case INTEGER:
+				// Use unpackLong() to safely handle both 32-bit and 64-bit ints
+				return unpacker.unpackLong();
+			case FLOAT:
+				return unpacker.unpackDouble();
+			case STRING:
+				return unpacker.unpackString();
+			case BINARY:
+				int len = unpacker.unpackBinaryHeader();
+				return unpacker.readPayload(len);
+			case ARRAY:
+				int arraySize = unpacker.unpackArrayHeader();
+				List<Object> list = new ArrayList<>(arraySize);
+				for (int i = 0; i < arraySize; i++) {
+					list.add(unpackDynamic(unpacker));
+				}
+				return list;
+			case MAP:
+				int mapSize = unpacker.unpackMapHeader();
+				Map<String, Object> map = new LinkedHashMap<>(mapSize);
+				for (int i = 0; i < mapSize; i++) {
+					String key = unpacker.unpackString(); // Assuming string keys
+					map.put(key, unpackDynamic(unpacker));
+				}
+				return map;
+			default:
+				unpacker.skipValue();
+				return null;
+		}
+	}
+
 	private final CompoundButton.OnCheckedChangeListener mOnCheckedChangeListener
 			= new CompoundButton.OnCheckedChangeListener() {
 		@Override
@@ -151,12 +208,61 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 				final CompoundButton compoundButton, final boolean isChecked) {
 
 			if (compoundButton.getId() == R.id.camera_button) {
-				if (isChecked && !mHandlerL.isOpened()) {
+				new Thread(() -> {
+					try (ZContext context = new ZContext()) {
+						String ip = "192.168.178.78";
+						String port = "50019";
+						ZMQ.Socket remote_socket = context.createSocket(SocketType.REQ);
+						remote_socket.connect("tcp://" + ip + ":" + port);
+
+						remote_socket.send("SUB_PORT");
+						String subPort = remote_socket.recvStr();
+						Log.e(TAG, "SubPort:" + subPort);
+
+						ZMQ.Socket subscriber = context.createSocket(SocketType.SUB);
+						subscriber.connect("tcp://" + ip + ":" + subPort);
+						subscriber.subscribe("frame.");
+
+						while (!Thread.currentThread().isInterrupted()) {
+							ZMsg msg = ZMsg.recvMsg(subscriber);
+
+							if (msg != null) {
+								// Pop frames as Strings or byte arrays (FIFO order)
+								String topic = msg.popString();
+								byte[] bPayload = msg.pop().getData();
+								byte[] imageData = msg.pop().getData();
+
+								Bitmap resultBitmap = BitmapFactory.decodeByteArray(imageData, 0, imageData.length);
+								runOnUiThread(() -> {
+									imageView.setImageBitmap(resultBitmap);
+								});
+
+								/*
+								Log.e(TAG, "Topic: " + topic);
+								try (MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(bPayload)) {
+									@SuppressWarnings("unchecked")
+									Map<String, Object> payload = (Map<String, Object>)unpackDynamic(unpacker);
+									for (Map.Entry<String, Object> entry : payload.entrySet()) {
+										Log.e(TAG, "Payload: " + entry.getKey() + " - " + entry.getValue().toString());
+									}
+
+								} catch (IOException e) {
+									Log.e(TAG, "Exception: " + e);
+								}
+								*/
+								// Clean up frames when done
+								msg.destroy();
+							}
+						}
+					}
+				}).start();
+				/*if (isChecked && !mHandlerL.isOpened()) {
 					CameraDialog.showDialog(MainActivity.this);
 				} else {
 					//stopPreview();
 					mCameraHandler.close();
-				}
+				}*/
+
 			}
 		}
 	};
@@ -166,18 +272,20 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 		super.onStart();
 		mUSBMonitor.register();
 
-		if (!Python.isStarted()) {
-			Python.start(new AndroidPlatform(this));
-		}
+		executor.execute(() -> {
+			if (!Python.isStarted()) {
+				Python.start(new AndroidPlatform(this));
+			}
 
-		Python python = Python.getInstance();
-		List<PyObject> sysargv = python.getModule("sys").get("argv").asList();
-		sysargv.clear();
-		sysargv.add(PyObject.fromJava("main.py"));
-		sysargv.add(PyObject.fromJava("service"));
+			Python python = Python.getInstance();
+			List<PyObject> sysargv = python.getModule("sys").get("argv").asList();
+			sysargv.clear();
+			sysargv.add(PyObject.fromJava("main.py"));
+			sysargv.add(PyObject.fromJava("service"));
 
-		pythonModule = python.getModule("main"); // Points to process_image.py
-		pythonModule.callAttr("launch");
+			pythonModule = python.getModule("main"); // Points to process_image.py
+			pythonModule.callAttr("launch");
+		});
 	}
 
 	@Override

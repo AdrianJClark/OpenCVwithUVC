@@ -490,12 +490,9 @@ class UVC_Source(Base_Source):
         was_online = self.online
 
         #try:
-        print("trying to get a frame apparently")
         frame = self.uvc_capture.get_frame(1)
-        print("Got a frame apparently")
 
         if np.isclose(frame.timestamp, 0):
-            print(f"Got a frame apparently1 {frame.timestamp}")
             # sometimes (probably only on windows) after disconnections, the first frame has 0 ts
             logger.debug(
                 "Received frame with invalid timestamp."
@@ -504,16 +501,12 @@ class UVC_Source(Base_Source):
             )
             return
 
-        print("Got a frame apparently2")
         if self.preferred_exposure_time:
-            print("Got a frame apparently3")
             target = self.preferred_exposure_time.calculate_based_on_frame(frame)
             if target is not None:
                 self.exposure_time = target
 
-        print("Got a frame apparently4")
         if self.stripe_detector and self.stripe_detector.require_restart(frame):
-            print("Got a frame apparently4")
             # set the self.frame_rate in order to restart
             self.frame_rate = self.frame_rate
             logger.debug("Stripes detected")
@@ -529,18 +522,15 @@ class UVC_Source(Base_Source):
 #             self._restart_logic()
 #         else:
         if self.ts_offset is not None:
-            print("Got a frame apparently5")
             # c930 timestamps need to be set here. The camera does not provide valid pts from device
             frame.timestamp = uvc.get_time_monotonic() + self.ts_offset
 
         if self._last_ts is not None and frame.timestamp <= self._last_ts:
-            print("Got a frame apparently6")
             logger.debug(
                 "Received non-monotonic timestamps from UVC! Dropping frame."
                 f" Last: {self._last_ts}, current: {frame.timestamp}"
             )
         else:
-            print("Got a frame apparently7")
             self._last_ts = frame.timestamp
             frame.timestamp -= self.g_pool.timebase.value
             self._recent_frame = frame
