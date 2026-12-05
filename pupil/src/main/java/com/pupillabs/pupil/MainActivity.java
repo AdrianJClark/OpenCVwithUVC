@@ -92,7 +92,7 @@ public final class MainActivity extends Activity {
 
 		mUSBMonitor = new USBMonitor(this, mOnDeviceConnectListener);
 
-		imageView = this.findViewById(R.id.result_view);
+		imageView = this.findViewById(R.id.result_view_1);
 
 		if (OpenCVLoader.initLocal()) {
 			Log.i("OpenCV", "OpenCV loaded successfully");
