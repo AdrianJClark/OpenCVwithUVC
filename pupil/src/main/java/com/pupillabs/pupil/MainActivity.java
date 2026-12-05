@@ -23,13 +23,12 @@
 
 package com.pupillabs.pupil;
 
+import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
-import android.os.Message;
 import android.util.Log;
-import android.view.Surface;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.Toast;
@@ -38,19 +37,8 @@ import android.widget.ToggleButton;
 import com.chaquo.python.PyObject;
 import com.chaquo.python.Python;
 import com.chaquo.python.android.AndroidPlatform;
-import com.serenegiant.common.BaseActivity;
-import com.serenegiant.usb.CameraDialog;
-import com.serenegiant.usb.IFrameCallback;
-import com.serenegiant.usb.USBMonitor;
-import com.serenegiant.usb.USBMonitor.OnDeviceConnectListener;
-import com.serenegiant.usb.USBMonitor.UsbControlBlock;
-import com.serenegiant.usb.UVCCamera;
-//import com.serenegiant.usbcameracommon.UVCCameraHandlerMultiSurface;
-import com.pupillabs.pupil.MyCallbackListener;
-//import com.serenegiant.widget.UVCCameraTextureView;
 
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -78,24 +66,15 @@ import org.zeromq.ZMsg;
  * audio because of limitation of Android AudioRecord(only one instance of AudioRecord is available
  * on the device) now.
  */
-public final class MainActivity extends BaseActivity implements CameraDialog.CameraDialogParent {
+public final class MainActivity extends Activity {
 
 	private static final boolean DEBUG = true;	// FIXME set false when production
 	private static final String TAG = "MainActivity";
-
-	private static final float[] BANDWIDTH_FACTORS = { 0.5f, 0.5f };
 
 	// for accessing USB and USB camera
 	public static USBMonitor mUSBMonitor;
 
 	private ToggleButton mCameraButton;
-
-	private static final boolean USE_SURFACE_ENCODER = false;
-	private static final int PREVIEW_WIDTH = 640;
-	private static final int PREVIEW_HEIGHT = 480;
-	private static final int PREVIEW_MODE = 1;
-
-	//private UVCCameraHandlerMultiSurface mCameraHandler;
 
 	PyObject pupilLabs_pythonModule;
 
@@ -106,7 +85,6 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 	@Override
 	protected void onCreate(final Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		//setContentView(R.layout.activity_main);
 
 		setContentView(R.layout.activity_main);
 		mCameraButton = findViewById(R.id.camera_button);
@@ -174,7 +152,7 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 			if (compoundButton.getId() == R.id.camera_button) {
 				new Thread(() -> {
 					try (ZContext context = new ZContext()) {
-						String ip = "192.168.178.78";
+						String ip = "127.0.0.1";
 						String port = "50019";
 						ZMQ.Socket remote_socket = context.createSocket(SocketType.REQ);
 						remote_socket.connect("tcp://" + ip + ":" + port);
@@ -288,7 +266,7 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 		super.onDestroy();
 	}
 
-	private final OnDeviceConnectListener mOnDeviceConnectListener = new OnDeviceConnectListener() {
+	private final USBMonitor.OnDeviceConnectListener mOnDeviceConnectListener = new USBMonitor.OnDeviceConnectListener() {
 		@Override
 		public void onAttach(final UsbDevice device) {
 			Log.w(TAG, "onAttach:" + device);
@@ -296,13 +274,13 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 		}
 
 		@Override
-		public void onConnect(final UsbDevice device, final UsbControlBlock ctrlBlock, final boolean createNew) {
+		public void onConnect(final UsbDevice device, final USBMonitor.UsbControlBlock ctrlBlock, final boolean createNew) {
 			Log.w(TAG, "onConnect:" + device);
 		}
 
 
 		@Override
-		public void onDisconnect(final UsbDevice device, final UsbControlBlock ctrlBlock) {
+		public void onDisconnect(final UsbDevice device, final USBMonitor.UsbControlBlock ctrlBlock) {
 			Log.w(TAG, "onDisconnect:" + device);
 		}
 
@@ -318,25 +296,5 @@ public final class MainActivity extends BaseActivity implements CameraDialog.Cam
 		}
 	};
 
-	/**
-	 * to access from CameraDialog
-	 * @return
-	 */
-	@Override
-	public USBMonitor getUSBMonitor() {
-		return mUSBMonitor;
-	}
-
-	@Override
-	public void onDialogResult(boolean canceled) {
-		if (canceled) {
-			/*runOnUiThread(new Runnable() {
-				@Override
-				public void run() {
-					setCameraButton();
-				}
-			}, 0);*/
-		}
-	}
 
 }

@@ -85,5 +85,5 @@ dependencies {
 
     //implementation project(':opencv')
     //implementation project(':usbCameraCommon')
-    implementation project(':libuvccamera')
+    //implementation project(':libuvccamera')
 }

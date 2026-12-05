@@ -4,8 +4,6 @@ import android.hardware.usb.UsbDevice;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.serenegiant.usb.USBMonitor;
-
 import java.util.ArrayList;
 import java.util.List;
 
