@@ -73,6 +73,7 @@ dependencies {
     implementation("com.android.support:appcompat-v7:27.1.1")
     implementation("org.zeromq:jeromq:0.6.0")
     implementation("org.msgpack:msgpack-core:0.9.8")
+    implementation 'org.opencv:opencv:4.14.0'
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("com.android.support.test.espresso:espresso-core:3.0.2")
@@ -82,7 +83,7 @@ dependencies {
         exclude module: 'support-v4'
     }
 
-    implementation project(':opencv')
-    implementation project(':usbCameraCommon')
+    //implementation project(':opencv')
+    //implementation project(':usbCameraCommon')
     implementation project(':libuvccamera')
 }

@@ -32,7 +32,7 @@
 	tools:context=".MainActivity"
 	tools:ignore="MergeRootFrame,RtlHardcoded,RtlSymmetry,HardcodedText,ContentDescription">
 
-	<com.serenegiant.widget.UVCCameraTextureView
+	<TextureView
 		android:id="@+id/camera_view"
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"

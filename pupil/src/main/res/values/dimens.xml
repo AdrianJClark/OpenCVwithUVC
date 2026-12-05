@@ -36,4 +36,6 @@
 
 	<dimen name="text_sz_cpu_load">20sp</dimen>
 	<dimen name="text_sz_fps">20sp</dimen>
+
+	<dimen name="button_size">48dp</dimen>
 </resources>

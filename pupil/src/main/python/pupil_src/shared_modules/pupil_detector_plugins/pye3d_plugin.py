@@ -19,7 +19,7 @@ from version_utils import parse_version
 from . import color_scheme
 from .detector_base_plugin import PupilDetectorPlugin
 from .visualizer_2d import draw_ellipse, draw_eyeball_outline, draw_pupil_outline
-from .visualizer_pye3d import Eye_Visualizer
+#from .visualizer_pye3d import Eye_Visualizer
 
 logger = logging.getLogger(__name__)
 
@@ -53,12 +53,13 @@ class Pye3DPlugin(PupilDetectorPlugin):
             focal_length=self.g_pool.capture.intrinsics.focal_length,
             resolution=self.g_pool.capture.intrinsics.resolution,
         )
-        async_apps = ("capture", "service")
+        async_apps = ()#("capture", "service")
         mode = (
             DetectorMode.asynchronous
             if g_pool.app in async_apps
             else DetectorMode.blocking
         )
+        print(f"Running {mode.name} in {g_pool.app}")
         logger.debug(f"Running {mode.name} in {g_pool.app}")
         self.detector = Detector3D(camera=self.camera, long_term_mode=mode, **kwargs)
 
@@ -68,7 +69,7 @@ class Pye3DPlugin(PupilDetectorPlugin):
         }
         self.pupil_detection_method = f"pye3d {pye3d.__version__} {method_suffix[mode]}"
 
-        self.debugVisualizer3D = Eye_Visualizer(self.g_pool, self.camera.focal_length)
+        #self.debugVisualizer3D = Eye_Visualizer(self.g_pool, self.camera.focal_length)
         self.__debug_window_button = None
 
     def get_init_dict(self):
@@ -92,7 +93,7 @@ class Pye3DPlugin(PupilDetectorPlugin):
         # window.
         debug_window_was_opened = self.is_debug_window_open
         self.debug_window_close()
-        self.debugVisualizer3D = Eye_Visualizer(self.g_pool, self.camera.focal_length)
+        #self.debugVisualizer3D = Eye_Visualizer(self.g_pool, self.camera.focal_length)
         if debug_window_was_opened:
             self.debug_window_open()
 
@@ -164,9 +165,9 @@ class Pye3DPlugin(PupilDetectorPlugin):
         )
         self.menu.append(ui.Info_Text(help_text))
         self.menu.append(ui.Button("Reset 3D model", self.reset_model))
-        self.__debug_window_button = ui.Button(
-            self.__debug_window_button_label, self.debug_window_toggle
-        )
+        #self.__debug_window_button = ui.Button(
+        #    self.__debug_window_button_label, self.debug_window_toggle
+        #)
 
         help_text = (
             "The 3d model automatically updates in the background. Freeze the model to "
@@ -255,7 +256,8 @@ class Pye3DPlugin(PupilDetectorPlugin):
 
     @property
     def is_debug_window_open(self) -> bool:
-        return self.debugVisualizer3D.window is not None
+        return False
+        #return self.debugVisualizer3D.window is not None
 
     def debug_window_toggle(self):
         if not self.is_debug_window_open:
