@@ -79,7 +79,6 @@ class NeonCameraInterface:
 
         devices: List[UVCDeviceInfo] = uvc.device_list()  # type: ignore
         found: List[Tuple[CameraSpec, str]] = []
-        print(f"******* devices: {devices}")
 
         for device in devices:
             try:
@@ -88,7 +87,6 @@ class NeonCameraInterface:
             except StopIteration:
                 pass
 
-        print(f"******** found: {found}")
         return found
 
     def get_shared_frame(self, timeout: float = 0.0) -> Optional[GrayFrameProtocol]:

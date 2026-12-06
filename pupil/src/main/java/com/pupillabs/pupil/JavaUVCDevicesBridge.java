@@ -27,16 +27,32 @@ public class JavaUVCDevicesBridge
                 //'uid':'%s:%s'%(bus_number,device_address)})
     }
 
-    public static int openDeviceAndGetFileDescriptor(int pid, int vid) {
+    public static int openDeviceAndGetFileDescriptor(UVCDeviceInfo deviceInfo) {
         List<UsbDevice> devices = MainActivity.mUSBMonitor.getDeviceList();
         for (UsbDevice device : devices) {
-            if (device.getProductId() == pid && device.getVendorId() == vid) {
-                if (!MainActivity.mUSBMonitor.hasPermission(device)) {
-                    MainActivity.mUSBMonitor.requestPermission(device);
-                } else {
-                    USBMonitor.UsbControlBlock connection = MainActivity.mUSBMonitor.openDevice(device);
-                    int fd = connection.getFileDescriptor();
-                    return fd;
+            final String name = device.getDeviceName();
+            final String[] v = !TextUtils.isEmpty(name) ? name.split("/") : null;
+            if (v != null) {
+                int busnum = Integer.parseInt(v[v.length - 2]);
+                int devnum = Integer.parseInt(v[v.length - 1]);
+                if (deviceInfo.bus_number == busnum && deviceInfo.device_address == devnum) {
+                    if (!MainActivity.mUSBMonitor.hasPermission(device)) {
+                        MainActivity.mUSBMonitor.requestPermission(device);
+                    } else {
+                        USBMonitor.UsbControlBlock connection = MainActivity.mUSBMonitor.openDevice(device);
+                        int fd = connection.getFileDescriptor();
+                        return fd;
+                    }
+                }
+            } else {
+                if (deviceInfo.idVendor == device.getVendorId() && deviceInfo.idProduct == device.getProductId()) {
+                    if (!MainActivity.mUSBMonitor.hasPermission(device)) {
+                        MainActivity.mUSBMonitor.requestPermission(device);
+                    } else {
+                        USBMonitor.UsbControlBlock connection = MainActivity.mUSBMonitor.openDevice(device);
+                        int fd = connection.getFileDescriptor();
+                        return fd;
+                    }
                 }
             }
         }

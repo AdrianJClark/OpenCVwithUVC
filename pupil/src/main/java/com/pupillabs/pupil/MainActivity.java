@@ -29,6 +29,7 @@ import android.graphics.BitmapFactory;
 import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.SurfaceView;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.Toast;
@@ -52,8 +53,10 @@ import org.msgpack.value.ValueType;
 import org.opencv.android.OpenCVLoader;
 import org.opencv.android.Utils;
 import org.opencv.core.Mat;
+import org.opencv.core.MatOfByte;
 import org.opencv.core.Point;
 import org.opencv.core.Scalar;
+import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.imgproc.Imgproc;
 import org.zeromq.SocketType;
 import org.zeromq.ZContext;
@@ -78,7 +81,8 @@ public final class MainActivity extends Activity {
 
 	PyObject pupilLabs_pythonModule;
 
-	ImageView imageView;
+	ImageView imageView0;
+	ImageView imageView1;
 
 	ExecutorService executor;
 
@@ -92,7 +96,8 @@ public final class MainActivity extends Activity {
 
 		mUSBMonitor = new USBMonitor(this, mOnDeviceConnectListener);
 
-		imageView = this.findViewById(R.id.result_view_1);
+		imageView0 = this.findViewById(R.id.result_view_0);
+		imageView1 = this.findViewById(R.id.result_view_1);
 
 		if (OpenCVLoader.initLocal()) {
 			Log.i("OpenCV", "OpenCV loaded successfully");
@@ -166,7 +171,19 @@ public final class MainActivity extends Activity {
 						subscriber.subscribe("frame.");
 						subscriber.subscribe("pupil.");
 
-						Mat srcMat = new Mat();
+						Mat srcMat0 = new Mat();
+						Mat srcMat1 = new Mat();
+						Bitmap outputBitmap0 = Bitmap.createBitmap(
+								320,
+								240,
+								Bitmap.Config.ARGB_8888
+						);
+						Bitmap outputBitmap1 = Bitmap.createBitmap(
+								320,
+								240,
+								Bitmap.Config.ARGB_8888
+						);
+						MatOfByte encodedMat = new MatOfByte();
 
 						while (!Thread.currentThread().isInterrupted()) {
 							ZMsg msg = ZMsg.recvMsg(subscriber);
@@ -178,22 +195,30 @@ public final class MainActivity extends Activity {
 								try (MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(bPayload)) {
 
 									Map<String, Object> payload = (Map<String, Object>)unpackDynamic(unpacker);
-									//Log.e(TAG, "Payload: " + payload.toString());
+									//Log.e(TAG, "Topic: " + topic.toString());
 
-									if (topic.startsWith("frame.")) {
+									if (topic.startsWith("frame.eye.0")) {
 										byte[] imageData = msg.pop().getData();
 
-										Bitmap resultBitmap = BitmapFactory.decodeByteArray(imageData, 0, imageData.length);
-										Utils.bitmapToMat(resultBitmap, srcMat);
-									}
-									else if (topic.startsWith("pupil.")) {
-										if (!srcMat.empty()) {
+										if (!srcMat0.empty()) srcMat0.release();
+										encodedMat.fromArray(imageData);
+										srcMat0 = Imgcodecs.imdecode(encodedMat, Imgcodecs.IMREAD_COLOR);
+
+									} else if (topic.startsWith("frame.eye.1")) {
+										byte[] imageData = msg.pop().getData();
+
+										if (!srcMat1.empty()) srcMat1.release();
+										encodedMat.fromArray(imageData);
+										srcMat1 = Imgcodecs.imdecode(encodedMat, Imgcodecs.IMREAD_COLOR);
+
+									} else if (topic.startsWith("pupil.0")) {
+										if (!srcMat0.empty()) {
 											Map<String, Object> ellipse = (Map<String, Object>) payload.get("ellipse");
 											List<Double> center = (List<Double>) ellipse.get("center");
 											List<Double> axes = (List<Double>) ellipse.get("axes");
 											Double angle = (Double) ellipse.get("angle");
 
-											Imgproc.ellipse(srcMat,
+											Imgproc.ellipse(srcMat0,
 													new Point(center.get(0), center.get(1)),
 													new org.opencv.core.Size(axes.get(0), axes.get(1)),
 													angle,
@@ -202,17 +227,33 @@ public final class MainActivity extends Activity {
 													new Scalar(255, 0, 255, 255)
 											);
 
-											Bitmap outputBitmap = Bitmap.createBitmap(
-													srcMat.cols(),
-													srcMat.rows(),
-													Bitmap.Config.ARGB_8888
-											);
-											Utils.matToBitmap(srcMat, outputBitmap);
+											Utils.matToBitmap(srcMat0, outputBitmap0);
 
 											runOnUiThread(() -> {
-												imageView.setImageBitmap(outputBitmap);
+												imageView0.setImageBitmap(outputBitmap0);
 											});
-											//Log.e(TAG, center.toString() + ", " + axes.toString() + "," + angle);
+										}
+									} else if (topic.startsWith("pupil.1")) {
+										if (!srcMat1.empty()) {
+											Map<String, Object> ellipse = (Map<String, Object>) payload.get("ellipse");
+											List<Double> center = (List<Double>) ellipse.get("center");
+											List<Double> axes = (List<Double>) ellipse.get("axes");
+											Double angle = (Double) ellipse.get("angle");
+
+											Imgproc.ellipse(srcMat1,
+													new Point(center.get(0), center.get(1)),
+													new org.opencv.core.Size(axes.get(0), axes.get(1)),
+													angle,
+													0,
+													360,
+													new Scalar(255, 0, 255, 255)
+											);
+
+											Utils.matToBitmap(srcMat1, outputBitmap1);
+
+											runOnUiThread(() -> {
+												imageView1.setImageBitmap(outputBitmap1);
+											});
 										}
 									}
 								} catch (IOException e) {
@@ -221,7 +262,8 @@ public final class MainActivity extends Activity {
 								msg.destroy();
 							}
 						}
-						srcMat.release();
+						srcMat0.release();
+						srcMat1.release();
 					}
 				}).start();
 			}

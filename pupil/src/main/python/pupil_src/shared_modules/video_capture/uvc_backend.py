@@ -81,8 +81,6 @@ class UVC_Source(Base_Source):
 
         self.devices = uvc.Device_List()
 
-        print(f"**************** DEVICES2: {self.devices}")
-
         devices_by_name = {dev["name"]: dev for dev in self.devices}
 
         # if uid is supplied we init with that
@@ -176,7 +174,6 @@ class UVC_Source(Base_Source):
         ids_to_install = []
         for id in DEV_HW_IDS:
             cmd_str_query = f"PupilDrvInst.exe --vid {id[0]} --pid {id[1]}"
-            print(f"Running {cmd_str_query}")
             logger.debug(f"Running {cmd_str_query}")
             proc = subprocess.Popen(cmd_str_query)
             proc.wait()
@@ -322,7 +319,7 @@ class UVC_Source(Base_Source):
 
         if "Pupil Cam1" in self.uvc_capture.name:
             if "ID0" in self.uvc_capture.name or "ID1" in self.uvc_capture.name:
-                self.uvc_capture.bandwidth_factor = 1.3
+                self.uvc_capture.bandwidth_factor = 0.5 #1.3
 
                 try:
                     controls_dict["Auto Exposure Priority"].value = 0
@@ -438,13 +435,11 @@ class UVC_Source(Base_Source):
         current_fps = self.uvc_capture.frame_rate
         current_uvc_controls = self._get_uvc_controls()
         self.uvc_capture.close()
-        print(f"&&&&&&&&&&& UVC_SOURCE INIT 3");
         self.uvc_capture = uvc.Capture(uid)
         self.configure_capture(current_size, current_fps, current_uvc_controls)
         self.update_menu()
 
     def _init_capture(self, uid, backup_uvc_controls={}):
-        print(f"&&&&&&&&&&& UVC_SOURCE INIT 4");
         self.uvc_capture = uvc.Capture(uid)
         self.configure_capture(
             self.frame_size_backup, self.frame_rate_backup, backup_uvc_controls

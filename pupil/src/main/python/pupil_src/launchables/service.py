@@ -310,8 +310,8 @@ def service(
         # processes. Otherwise we would have to wait for their initialization before
         # attempting cleanup in Service.
         if g_pool.service_should_run:
-            #if session_settings.get("eye1_process_alive", True):
-            #    launch_eye_process(1, delay=0.3)
+            if session_settings.get("eye1_process_alive", True):
+                launch_eye_process(1, delay=0.3)
             if session_settings.get("eye0_process_alive", True):
                 launch_eye_process(0, delay=0.0)
 

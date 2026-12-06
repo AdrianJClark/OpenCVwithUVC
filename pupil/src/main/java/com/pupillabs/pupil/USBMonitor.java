@@ -190,7 +190,7 @@ public final class USBMonitor {
 			mAsyncHandler.removeCallbacks(mDeviceCheckRunnable);
 		}
 		if (mPermissionIntent != null) {
-//			if (DEBUG) Log.i(TAG, "unregister:");
+			if (DEBUG) Log.i(TAG, "unregister:");
 			final Context context = mWeakContext.get();
 			try {
 				if (context != null) {
@@ -295,7 +295,7 @@ public final class USBMonitor {
 	 * @return true if fail to request permission
 	 */
 	public synchronized boolean requestPermission(final UsbDevice device) {
-//		if (DEBUG) Log.v(TAG, "requestPermission:device=" + device);
+		if (DEBUG) Log.v(TAG, "requestPermission:device=" + device);
 		boolean result = false;
 		if (isRegistered()) {
 			if (device != null) {
@@ -308,18 +308,15 @@ public final class USBMonitor {
 						mUsbManager.requestPermission(device, mPermissionIntent);
 					} catch (final Exception e) {
 						// Android5.1.xのGALAXY系でandroid.permission.sec.MDM_APP_MGMTという意味不明の例外生成するみたい
-						Log.w(TAG, "process cancel1: " + e);
 						processCancel(device);
 						result = true;
 					}
 				}
 			} else {
-				Log.w(TAG, "process cancel2");
 				processCancel(device);
 				result = true;
 			}
 		} else {
-			Log.w(TAG, "process cancel3");
 			processCancel(device);
 			result = true;
 		}
@@ -333,7 +330,7 @@ public final class USBMonitor {
 	 * @throws SecurityException パーミッションがなければSecurityExceptionを投げる
 	 */
 	public UsbControlBlock openDevice(final UsbDevice device) throws SecurityException {
-		Log.w(TAG, "openDevice:device=" + device);
+		if (DEBUG) Log.w(TAG, "openDevice:device=" + device);
 		if (hasPermission(device)) {
 			UsbControlBlock result = mCtrlBlocks.get(device);
 			if (result == null) {
@@ -366,7 +363,6 @@ public final class USBMonitor {
 						}
 					} else {
 						// failed to get permission
-						Log.w(TAG, "process cancel4");
 						processCancel(device);
 					}
 				}
@@ -439,7 +435,7 @@ public final class USBMonitor {
 		mAsyncHandler.post(new Runnable() {
 			@Override
 			public void run() {
-				/*if (DEBUG)*/ Log.w(TAG, "processConnect:device=" + device);
+				if (DEBUG) Log.w(TAG, "processConnect:device=" + device);
 				UsbControlBlock ctrlBlock;
 				final boolean createNew;
 				ctrlBlock = mCtrlBlocks.get(device);
@@ -459,7 +455,6 @@ public final class USBMonitor {
 
 	private final void processCancel(final UsbDevice device) {
 		if (destroyed) return;
-		Log.w(TAG, "processCancel5:");
 		updatePermission(device, false);
 		if (mOnDeviceConnectListener != null) {
 			mAsyncHandler.post(new Runnable() {
@@ -870,7 +865,6 @@ public final class USBMonitor {
 				if (mConnection != null) {
 					final int desc = mConnection.getFileDescriptor();
 					final byte[] rawDesc = mConnection.getRawDescriptors();
-					Log.i(TAG, String.format(Locale.US, "name=%s,desc=%d,busnum=%d,devnum=%d,rawDesc=", name, desc, busnum, devnum) + rawDesc);
 				} else {
 					Log.e(TAG, "could not connect to device " + name);
 				}
