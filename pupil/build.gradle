@@ -44,7 +44,7 @@ chaquopy {
             // Paths are relative to the project root directory
             install "packaging>=20.0,<22"
             install "pyzmq"
-            install "msgpack-1.2.4-py3-none-any.whl"
+            install "https://github.com/AdrianJClark/msgpack-python/archive/refs/tags/v1.2.4a.zip"
             install "opencv_python-4.14.0+f2f0bcb-cp313-cp313-android_24_arm64_v8a.whl"
             install "pupil_detectors-2.0.3.dev0+gcd297a0bc.d20261023-cp313-cp313-android_24_arm64_v8a.whl"
             install "pupil_labs_uvc-1.0.9.dev2+g86e4d9480.d20261204-cp313-cp313-android_24_arm64_v8a.whl"
